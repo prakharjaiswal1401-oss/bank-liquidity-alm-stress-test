@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Bank — ALM &amp; Liquidity Stress-Test Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --background: #f8fafc; --content: #f1f5f9; --card: #ffffff;
+    --border: #e2e8f0; --foreground: #0f172a; --muted-foreground: #64748b;
+    --primary: #2563eb; --primary-foreground: #ffffff;
+    --secondary: #f1f5f9; --secondary-foreground: #1e293b;
+    --accent: #3b82f6; --success: #059669; --warning: #d97706; --error: #dc2626;
+    --chart-1: #2563eb; --chart-2: #0d9488; --chart-3: #7c3aed;
+  }
+</style>
+
+  <style>
+    input[type="range"] { cursor: pointer; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    svg text { font-family: inherit; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Header & Scenario Presets -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Meridian Commercial Bank — Liquidity &amp; ALM Stress Test</h1>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">$50.0B Assets · FY2026 Q4</span>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+          Interactive Basel III stress simulator (synthetic dataset). Adjust shocks below to watch LCR, HTM tainting, cash runway &amp; equity respond in real time.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2" id="preset-bar">
+        <button data-preset="baseline" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition">Baseline (0 bps)</button>
+        <button data-preset="adverse" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition">Adverse (+200 bps)</button>
+        <button data-preset="severe" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition">Severe Run (+300 bps)</button>
+        <button data-preset="mitigated" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition">Action Plan (Mitigated)</button>
+      </div>
+    </header>
+
+    <!-- Stress Control Panel -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold">Macro &amp; Run Assumptions</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Drag any slider or toggle the Treasury Action Plan to test resilience.</p>
+        </div>
+        <label class="inline-flex items-center gap-2.5 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer select-none">
+          <input id="mitigation-toggle" type="checkbox" class="w-4 h-4 accent-[var(--primary)]" />
+          <span class="text-xs font-semibold">Apply BA Action Plan</span>
+          <span class="text-xs text-[var(--muted-foreground)] hidden sm:inline">($2.5B HTM→T-Bills · $3B Sweep · $1B Repo · $2B Line)</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">Parallel Rate Shock</span>
+            <span id="val-rate" class="font-mono font-semibold tabular-nums">+300 bps</span>
+          </div>
+          <input id="sl-rate" type="range" min="-100" max="500" step="25" value="300" class="w-full accent-[var(--primary)]" />
+          <div class="flex justify-between text-xs text-[var(--muted-foreground)]"><span>-100</span><span>0</span><span>+500 bps</span></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">Corp Non-Op Runoff (30d)</span>
+            <span id="val-runoff" class="font-mono font-semibold tabular-nums">72%</span>
+          </div>
+          <input id="sl-runoff" type="range" min="20" max="90" step="2" value="72" class="w-full accent-[var(--primary)]" />
+          <div class="flex justify-between text-xs text-[var(--muted-foreground)]"><span>20%</span><span>40% Basel</span><span>90%</span></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">Repo / Wholesale Freeze</span>
+            <span id="val-wf" class="font-mono font-semibold tabular-nums">2.4×</span>
+          </div>
+          <input id="sl-wf" type="range" min="1.0" max="3.0" step="0.1" value="2.4" class="w-full accent-[var(--primary)]" />
+          <div class="flex justify-between text-xs text-[var(--muted-foreground)]"><span>1.0×</span><span>2.0×</span><span>3.0×</span></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">Stress Beta Uplift</span>
+            <span id="val-beta" class="font-mono font-semibold tabular-nums">+0.12</span>
+          </div>
+          <input id="sl-beta" type="range" min="0" max="0.25" step="0.01" value="0.12" class="w-full accent-[var(--primary)]" />
+          <div class="flex justify-between text-xs text-[var(--muted-foreground)]"><span>0.00</span><span>+0.12</span><span>+0.25</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Executive Takeaway Banner -->
+    <section id="status-banner" class="rounded-xl border px-4 py-3 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div id="status-text" class="leading-relaxed"></div>
+      <span id="htm-badge" class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border"></span>
+    </section>
+
+    <!-- 5 KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)] font-medium">Regulatory LCR (30d)</div>
+        <div id="kpi-lcr" class="text-2xl font-bold tabular-nums">—</div>
+        <div id="kpi-lcr-sub" class="text-xs text-[var(--muted-foreground)]">Min: 100% Basel III</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)] font-medium">AFS-Only LCR (Safe)</div>
+        <div id="kpi-lcr-afs" class="text-2xl font-bold tabular-nums">—</div>
+        <div id="kpi-lcr-afs-sub" class="text-xs text-[var(--muted-foreground)]">Without touching HTM</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)] font-medium">Cash Survival Runway</div>
+        <div id="kpi-runway" class="text-2xl font-bold tabular-nums">—</div>
+        <div id="kpi-runway-sub" class="text-xs text-[var(--muted-foreground)]">Days before HTM breach</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)] font-medium">Pro-Forma Equity (CET1)</div>
+        <div id="kpi-equity" class="text-2xl font-bold tabular-nums">—</div>
+        <div id="kpi-equity-sub" class="text-xs text-[var(--muted-foreground)]">Start book: $4,500M</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1 col-span-2 lg:col-span-1">
+        <div class="text-xs text-[var(--muted-foreground)] font-medium">12m Net Interest Income</div>
+        <div id="kpi-nii" class="text-2xl font-bold tabular-nums">—</div>
+        <div id="kpi-nii-sub" class="text-xs text-[var(--muted-foreground)]">vs $1,538M baseline</div>
+      </div>
+    </section>
+
+    <!-- Main Charts Row -->
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <!-- Waterfall SVG -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">30-Day Cash Liquidation Waterfall (Live)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Funding sources tapped in order to meet stressed net outflows.</p>
+          </div>
+          <span id="wf-outflow-pill" class="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] tabular-nums"></span>
+        </div>
+        <div id="chart-waterfall" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <!-- Benchmark Comparison SVG -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">Liquidity Ratios: Static Benchmarks vs. Your Scenario</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Dashed line shows the 100% Basel III regulatory minimum.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)] inline-block"></span>Reg LCR</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--error)] inline-block"></span>AFS-Only</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-2)] inline-block"></span>NSFR</span>
+          </div>
+        </div>
+        <div id="chart-compare" class="w-full overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Analytics Row -->
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <!-- Sector Concentration Table / Bars -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 min-w-0">
+        <div>
+          <h2 class="text-sm font-semibold">Uninsured Commercial Deposit Concentration</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Tech/VC + Fintech represent <strong>29.4%</strong> ($4.68B) of commercial uninsured balances — high correlated run risk.</p>
+        </div>
+        <div id="sector-bars" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Empirical Deposit Beta + Securities Snapshot -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4 min-w-0">
+        <div>
+          <h2 class="text-sm font-semibold">Empirical Deposit Beta (OLS, 2024–2026)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Estimated pass-through of a +1.00% Fed Funds hike into segment deposit rates (all R² &gt; 0.96).</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">Segment</th>
+                <th class="py-2 px-2 text-right font-medium">Balance</th>
+                <th class="py-2 px-2 text-right font-medium">Uninsured</th>
+                <th class="py-2 px-2 text-right font-medium">OLS β</th>
+                <th class="py-2 pl-2 text-right font-medium">R²</th>
+              </tr>
+            </thead>
+            <tbody id="beta-table-body" class="divide-y divide-[var(--border)] tabular-nums"></tbody>
+          </table>
+        </div>
+
+        <div class="pt-3 border-t border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold">Securities Mark-to-Market Impact (Live)</h3>
+            <span id="sec-mtm-total" class="text-xs font-mono font-semibold tabular-nums"></span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" id="sec-cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pt-2 pb-4 text-center text-xs text-[var(--muted-foreground)]">
+      Meridian Commercial Bank ($50.0B) — Illustrative Portfolio Project · SQL + Python (statsmodels/pandas) + Interactive HTML Dashboard · Synthetic data modeled on Basel III LCR/NSFR mechanics
+    </footer>
+  </div>
+
+  <script>
+    // Single-source-of-truth baseline aggregates from outputs/model_summary.json
+    const MODEL = {
+      cashM: 3500.0,
+      otherAssetsM: 1000.0,
+      bookEquityM: 4500.0,
+      totalAssetsM: 50000.0,
+      loansM: 31000.0,
+      loansFloatingM: 13159.5,
+      loansFixedM: 17840.5,
+      baselineInflowsM: 425.7,
+      baselineNiiM: 1538.2,
+      wholesaleM: 5500.0,
+      wholesaleShortM: 3500.0, // maturing <= 365 days
+      wholesaleBaseOutflowM: 400.0, // Repo <=30d + FHLB <=30d at 25%
+      wholesaleBaseAsfM: 3000.0, // Term FHLB + Senior Debt + 0.5*3M-6M
+      deposits: [
+        { key: "corp_non_operational", label: "Corp Non-Op (Flighty)", bal: 9000.0, unins: 8970.0, rate: 3.4413, beta: 0.7198, baselRunoff: 0.40, olsBeta: 0.721, r2: 0.980, asf: 0.00 },
+        { key: "corp_operational",     label: "Corp Operational",      bal: 7000.0, unins: 6960.0, rate: 1.9522, beta: 0.3727, baselRunoff: 0.25, olsBeta: 0.364, r2: 0.968, asf: 0.50 },
+        { key: "retail_less_stable",   label: "Retail High-Yield",     bal: 7500.0, unins: 2092.1, rate: 3.0812, beta: 0.5490, baselRunoff: 0.10, olsBeta: 0.555, r2: 0.970, asf: 0.90 },
+        { key: "retail_stable",        label: "Retail Stable",         bal: 12500.0, unins: 566.8, rate: 0.8455, beta: 0.1762, baselRunoff: 0.03, olsBeta: 0.181, r2: 0.963, asf: 0.95 },
+        { key: "retail_term_cd",       label: "Retail Term CDs",       bal: 4000.0, unins: 498.5,  rate: 4.3589, beta: 0.7842, baselRunoff: 0.05, olsBeta: null,  r2: null,  asf: 0.9164 }
+      ],
+      securities: [
+        { lvl: "Level_1",  bucket: "AFS", book: 3500.0, mv: 3386.02, haircut: 0.00, dur: 2.34, rsf: 0.05, label: "UST Short/Core (AFS)" },
+        { lvl: "Level_1",  bucket: "HTM", book: 3500.0, mv: 2927.69, haircut: 0.00, dur: 6.80, rsf: 0.05, label: "UST Long (HTM)" },
+        { lvl: "Level_2A", bucket: "AFS", book: 1500.0, mv: 1352.89, haircut: 0.15, dur: 5.25, rsf: 0.15, label: "Agency MBS (AFS)", mbs: true },
+        { lvl: "Level_2A", bucket: "HTM", book: 3500.0, mv: 2914.45, haircut: 0.15, dur: 6.48, rsf: 0.15, label: "Agency MBS (HTM)", mbs: true },
+        { lvl: "Level_2B", bucket: "AFS", book: 1000.0, mv: 949.81,  haircut: 0.50, dur: 3.88, rsf: 0.50, label: "IG Corp (AFS)" },
+        { lvl: "Non_HQLA", bucket: "HTM", book: 1500.0, mv: 1295.95, haircut: 1.00, dur: 7.35, rsf: 0.85, label: "Muni Bonds (HTM)" }
+      ],
+      sectors: [
+        { sector: "Tech/VC",       unins: 3044.2, beta: 0.72, hot: true },
+        { sector: "Manufacturing", unins: 1677.3, beta: 0.37, hot: false },
+        { sector: "Fintech",       unins: 1637.3, beta: 0.72, hot: true },
+        { sector: "Logistics",     unins: 1538.2, beta: 0.38, hot: false },
+        { sector: "Education",     unins: 1491.7, beta: 0.38, hot: false },
+        { sector: "Media",         unins: 1488.1, beta: 0.73, hot: false },
+        { sector: "Energy",        unins: 1463.3, beta: 0.72, hot: false },
+        { sector: "Retail",        unins: 1415.1, beta: 0.36, hot: false },
+        { sector: "Real Estate",   unins: 1337.1, beta: 0.71, hot: false },
+        { sector: "Healthcare",    unins: 837.6,  beta: 0.37, hot: false }
+      ],
+      staticBenchmarks: [
+        { name: "Baseline",   lcr: 209.3, afs: 128.0, nsfr: 118.6 },
+        { name: "+200 bps",   lcr: 151.1, afs: 96.0,  nsfr: 118.6 },
+        { name: "Severe Run", lcr: 96.4,  afs: 62.4,  nsfr: 118.6 }
+      ]
+    };
+
+    const PRESETS = {
+      baseline:  { rate: 0,   runoff: 40, wf: 1.0, beta: 0.00, mitigated: false },
+      adverse:   { rate: 200, runoff: 50, wf: 1.25, beta: 0.05, mitigated: false },
+      severe:    { rate: 300, runoff: 72, wf: 2.4, beta: 0.12, mitigated: false },
+      mitigated: { rate: 300, runoff: 72, wf: 2.4, beta: 0.12, mitigated: true }
+    };
+
+    const fmtM = (v) => (v < 0 ? "-$" : "$") + Math.abs(Math.round(v)).toLocaleString() + "M";
+    const fmtB = (v) => "$" + (v / 1000).toFixed(2) + "B";
+
+    function computeScenario({ rate, runoffPct, wfMult, betaUplift, mitigated }) {
+      const dy = rate / 10000.0;
+      const dyPct = rate / 100.0;
+      const runFactor = runoffPct / 100.0;
+      const stressScale = Math.max(0, (runFactor - 0.40) / 0.32); // 0 at Basel, 1 at Severe 72%
+
+      // Clone & optionally apply BA Action Plan
+      let secs = MODEL.securities.map(s => ({ ...s }));
+      let deps = MODEL.deposits.map(d => ({ ...d }));
+      let wfBaseOut = MODEL.wholesaleBaseOutflowM;
+      let wfAsf = MODEL.wholesaleBaseAsfM;
+      let wfShort = MODEL.wholesaleShortM;
+      let facilityM = 0;
+
+      if (mitigated) {
+        // 1. Move $2.5B HTM MBS -> AFS 6M T-Bills (via runoff/swap equivalent)
+        const mbsHtm = secs.find(s => s.label === "Agency MBS (HTM)");
+        const frac = 2500.0 / mbsHtm.book;
+        mbsHtm.book -= 2500.0;
+        mbsHtm.mv *= (1 - frac);
+        secs.push({ lvl: "Level_1", bucket: "AFS", book: 2500.0, mv: 2500.0, haircut: 0.0, dur: 0.45, rsf: 0.05, label: "6M T-Bills (Action Plan)" });
+
+        // 2. Shift $3.0B Corp Non-Op -> Retail Term CDs (+65 bps lock-in rate)
+        const nonOp = deps.find(d => d.key === "corp_non_operational");
+        const cd = deps.find(d => d.key === "retail_term_cd");
+        nonOp.bal -= 3000.0;
+        cd.bal += 3000.0;
+        cd.asf = 0.931;
+
+        // 3. Term out $1.2B overnight/1M repo -> 2Y FHLB
+        wfBaseOut = 100.0;
+        wfAsf += 1200.0;
+        wfShort = Math.max(0, wfShort - 1200.0);
+
+        // 4. Pre-position $2.0B committed secured liquidity facility
+        facilityM = 2000.0;
+      }
+
+      // Shock bond portfolio with duration + convexity
+      secs.forEach(s => {
+        const conv = s.mbs ? 0.25 : 0.70;
+        const pct = Math.max(-0.45, Math.min(0.35, -s.dur * dy + 0.5 * conv * s.dur * s.dur * dy * dy));
+        s.stressedMv = s.mv * (1 + pct);
+        s.unreal = s.stressedMv - s.book;
+        s.hqla = s.lvl === "Non_HQLA" ? 0 : s.stressedMv * (1 - s.haircut);
+      });
+
+      const hqlaTotal = MODEL.cashM + secs.reduce((a, s) => a + s.hqla, 0);
+      const hqlaAfs = MODEL.cashM + secs.filter(s => s.bucket === "AFS").reduce((a, s) => a + s.hqla, 0) + facilityM;
+
+      // Interpolate runoff rates smoothly relative to Corp Non-Op slider
+      const segRunoff = {
+        corp_non_operational: runFactor,
+        corp_operational: 0.25 + stressScale * 0.17,
+        retail_less_stable: 0.10 + stressScale * 0.12,
+        retail_stable: 0.03 + stressScale * 0.03,
+        retail_term_cd: 0.05 + stressScale * 0.05
+      };
+      const depOut = deps.reduce((a, d) => a + d.bal * Math.max(0.02, Math.min(0.95, segRunoff[d.key])), 0);
+      const wfOut = wfBaseOut * wfMult;
+      const grossOut = depOut + wfOut;
+      const inflowMult = Math.max(0.55, 1.0 - stressScale * 0.35);
+      const cappedInflows = Math.min(MODEL.baselineInflowsM * inflowMult, 0.75 * grossOut);
+      const netOut = Math.max(100, grossOut - cappedInflows);
+
+      const lcrPct = (hqlaTotal / netOut) * 100;
+      const lcrAfsPct = (hqlaAfs / netOut) * 100;
+
+      // NSFR
+      const asf = MODEL.bookEquityM + deps.reduce((a, d) => a + d.bal * d.asf, 0) + wfAsf;
+      const rsf = MODEL.otherAssetsM + secs.reduce((a, s) => a + s.book * s.rsf, 0) + 10000 * 0.65 + 21000 * 0.85;
+      const nsfrPct = (asf / rsf) * 100;
+
+      // Liquidation waterfall
+      const fireDisc = Math.max(0, (mitigated ? 0.04 : 0.06) * stressScale);
+      const afsL1 = secs.filter(s => s.bucket === "AFS" && s.lvl === "Level_1").reduce((a, s) => a + s.stressedMv, 0);
+      const afsL2A = secs.filter(s => s.bucket === "AFS" && s.lvl === "Level_2A").reduce((a, s) => a + s.stressedMv, 0);
+      const afsL2B = secs.filter(s => s.bucket === "AFS" && s.lvl === "Level_2B").reduce((a, s) => a + s.stressedMv, 0) * (1 - fireDisc);
+      const htmPool = secs.filter(s => s.bucket === "HTM" && (s.lvl === "Level_1" || s.lvl === "Level_2A")).reduce((a, s) => a + s.stressedMv, 0) * (1 - fireDisc * 0.6);
+
+      let rem = netOut;
+      const draw = (avail) => { const u = Math.min(rem, Math.max(0, avail)); rem -= u; return u; };
+      const wfCash = draw(MODEL.cashM);
+      const wfFac = mitigated ? draw(facilityM) : 0;
+      const wfL1 = draw(afsL1);
+      const wfL2A = draw(afsL2A);
+      const wfL2B = draw(afsL2B);
+      const htmTainted = rem > 1.0;
+      const wfHtm = htmTainted ? draw(htmPool) : 0;
+      const shortfall = Math.max(0, rem);
+
+      const liquidBuf = MODEL.cashM + facilityM + afsL1 + afsL2A + afsL2B;
+      const runwayDays = Math.min(99, (liquidBuf / (netOut / 30.0)));
+
+      // Bond MTM & Equity
+      const afsLoss = secs.filter(s => s.bucket === "AFS").reduce((a, s) => a + s.unreal, 0);
+      const htmLoss = secs.filter(s => s.bucket === "HTM").reduce((a, s) => a + s.unreal, 0);
+      const totalMtm = afsLoss + htmLoss;
+      const proFormaEq = MODEL.bookEquityM + (htmTainted ? totalMtm : afsLoss);
+      const cet1Pct = (proFormaEq / MODEL.totalAssetsM) * 100;
+
+      // 12m NII delta relative to exact baseline
+      const extraDepBps = 35 * stressScale;
+      const incDelta = (MODEL.cashM * dyPct + MODEL.loansFloatingM * dyPct + 0.12 * MODEL.loansFixedM * dyPct + 0.15 * 14500 * dyPct) / 100;
+      const baseDepExp = MODEL.deposits.reduce((a, d) => a + d.bal * d.rate, 0) / 100;
+      const newDepExp = deps.reduce((a, d) => {
+        const effBeta = Math.min(1.0, d.beta + betaUplift);
+        const lockAdd = (mitigated && d.key === "retail_term_cd") ? 0.25 : 0;
+        const rNew = Math.max(0.05, Math.min(12.0, d.rate + effBeta * dyPct + extraDepBps / 100 + lockAdd));
+        return a + d.bal * rNew;
+      }, 0) / 100;
+      const wfExpDelta = (wfShort * dyPct) / 100 - (mitigated ? 1.8 : 0);
+      const secMitDelta = mitigated ? (2500 * (4.45 - 2.60) / 100) : 0;
+      const nii = MODEL.baselineNiiM + incDelta + secMitDelta - (newDepExp - baseDepExp) - wfExpDelta;
+      const avgDepCost = (newDepExp / 40000) * 100;
+
+      return {
+        netOut, lcrPct, lcrAfsPct, nsfrPct, runwayDays,
+        htmTainted, proFormaEq, cet1Pct, totalMtm, afsLoss, htmLoss,
+        nii, avgDepCost, secs,
+        waterfall: { wfCash, wfFac, wfL1, wfL2A, wfL2B, wfHtm, shortfall }
+      };
+    }
+
+    function renderWaterfall(res) {
+      const container = document.getElementById("chart-waterfall");
+      document.getElementById("wf-outflow-pill").textContent = "Net 30d Need: " + fmtM(res.netOut);
+
+      const items = [
+        { label: "30d Outflow", val: res.netOut, type: "start", color: "var(--foreground)" },
+        { label: "Cash", val: res.waterfall.wfCash, type: "down", color: "var(--chart-2)" },
+      ];
+      if (res.waterfall.wfFac > 0) {
+        items.push({ label: "Credit Line", val: res.waterfall.wfFac, type: "down", color: "var(--chart-3)" });
+      }
+      items.push(
+        { label: "AFS T-Bills", val: res.waterfall.wfL1, type: "down", color: "var(--chart-1)" },
+        { label: "AFS MBS", val: res.waterfall.wfL2A, type: "down", color: "var(--accent)" },
+        { label: "AFS Corp", val: res.waterfall.wfL2B, type: "down", color: "var(--warning)" },
+        { label: "HTM Forced", val: res.waterfall.wfHtm, type: "down", color: "var(--error)" }
+      );
+      if (res.waterfall.shortfall > 1) {
+        items.push({ label: "Shortfall", val: res.waterfall.shortfall, type: "down", color: "var(--error)" });
+      }
+
+      const W = 620, H = 265, padL = 56, padR = 12, padT = 26, padB = 46;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxY = Math.max(res.netOut, 1000) * 1.16;
+      const yPos = (v) => padT + plotH - (v / maxY) * plotH;
+      const colW = plotW / items.length;
+      const barW = Math.min(54, colW * 0.64);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Cash Liquidation Waterfall">`;
+      // Grid lines
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxY / 4) * i;
+        const y = yPos(val);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${i === 0 ? '' : '3,3'}" />`;
+        svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted-foreground)">$${(val / 1000).toFixed(1)}B</text>`;
+      }
+
+      let running = 0;
+      items.forEach((it, idx) => {
+        const cx = padL + idx * colW + colW / 2;
+        const x = cx - barW / 2;
+        let topV, botV;
+        if (it.type === "start") {
+          topV = it.val; botV = 0; running = it.val;
+        } else {
+          topV = running; botV = Math.max(0, running - it.val); running = botV;
+        }
+        const y = yPos(topV);
+        const h = Math.max(it.val > 0 ? 3 : 0, yPos(botV) - y);
+        const opacity = it.val > 0 ? 0.92 : 0.18;
+        svg += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${it.color}" fill-opacity="${opacity}" />`;
+        if (it.val > 50 || it.label === "HTM Forced") {
+          const valLbl = it.val > 0 ? "$" + (it.val / 1000).toFixed(2) + "B" : "$0";
+          svg += `<text x="${cx}" y="${Math.max(14, y - 6)}" text-anchor="middle" font-size="11" font-weight="600" fill="${it.label === 'HTM Forced' && it.val > 0 ? 'var(--error)' : 'var(--foreground)'}">${valLbl}</text>`;
+        }
+        svg += `<text x="${cx}" y="${H - 22}" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">${it.label}</text>`;
+      });
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function renderCompareChart(res) {
+      const container = document.getElementById("chart-compare");
+      const groups = [
+        ...MODEL.staticBenchmarks,
+        { name: "Your Scenario", lcr: res.lcrPct, afs: res.lcrAfsPct, nsfr: res.nsfrPct, active: true }
+      ];
+      const W = 620, H = 265, padL = 44, padR = 12, padT = 26, padB = 46;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxY = Math.max(220, ...groups.flatMap(g => [g.lcr, g.afs, g.nsfr])) * 1.12;
+      const yPos = (v) => padT + plotH - (v / maxY) * plotH;
+      const gW = plotW / groups.length;
+      const bW = Math.min(24, gW * 0.22);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Basel III Ratios Comparison">`;
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round((maxY / 4) * i);
+        const y = yPos(val);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${i === 0 ? '' : '3,3'}" />`;
+        svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted-foreground)">${val}%</text>`;
+      }
+
+      groups.forEach((g, idx) => {
+        const cx = padL + idx * gW + gW / 2;
+        if (g.active) {
+          svg += `<rect x="${cx - gW * 0.44}" y="${padT - 8}" width="${gW * 0.88}" height="${plotH + 14}" rx="8" fill="var(--primary)" fill-opacity="0.06" stroke="var(--primary)" stroke-opacity="0.35" stroke-dasharray="4,3" />`;
+        }
+        const series = [
+          { v: g.lcr,  c: "var(--chart-1)", dx: -bW * 1.15 },
+          { v: g.afs,  c: "var(--error)",   dx: 0 },
+          { v: g.nsfr, c: "var(--chart-2)", dx: bW * 1.15 }
+        ];
+        series.forEach(s => {
+          const x = cx + s.dx - bW / 2;
+          const y = yPos(s.v);
+          const h = Math.max(2, yPos(0) - y);
+          svg += `<rect x="${x}" y="${y}" width="${bW}" height="${h}" rx="3" fill="${s.c}" />`;
+          svg += `<text x="${cx + s.dx}" y="${Math.max(13, y - 5)}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">${Math.round(s.v)}%</text>`;
+        });
+        svg += `<text x="${cx}" y="${H - 22}" text-anchor="middle" font-size="11" font-weight="${g.active ? '700' : '500'}" fill="${g.active ? 'var(--primary)' : 'var(--muted-foreground)'}">${g.name}</text>`;
+      });
+
+      // 100% Basel III minimum line
+      const y100 = yPos(100);
+      svg += `<line x1="${padL}" y1="${y100}" x2="${W - padR}" y2="${y100}" stroke="var(--error)" stroke-width="2" stroke-dasharray="6,4" />`;
+      svg += `<text x="${W - padR - 4}" y="${y100 - 5}" text-anchor="end" font-size="11" font-weight="700" fill="var(--error)">100% min</text>`;
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function renderStaticTables() {
+      const secBars = document.getElementById("sector-bars");
+      const maxU = MODEL.sectors[0].unins;
+      secBars.innerHTML = MODEL.sectors.map(s => {
+        const pct = (s.unins / maxU) * 100;
+        const barCol = s.hot ? "bg-[var(--error)]" : "bg-[var(--chart-1)]";
+        return `
+          <div class="grid grid-cols-12 items-center gap-2 text-xs">
+            <div class="col-span-4 sm:col-span-3 truncate font-medium flex items-center gap-1.5">
+              <span>${s.sector}</span>
+              ${s.hot ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--error)] shrink-0" title="High correlated run sector"></span>' : ''}
+            </div>
+            <div class="col-span-5 sm:col-span-6 h-2.5 rounded-full bg-[var(--content)] overflow-hidden">
+              <div class="h-full rounded-full ${barCol}" style="width:${pct.toFixed(1)}%"></div>
+            </div>
+            <div class="col-span-3 text-right font-mono tabular-nums text-[var(--muted-foreground)]">${fmtB(s.unins)} · β${s.beta.toFixed(2)}</div>
+          </div>`;
+      }).join("");
+
+      const tbody = document.getElementById("beta-table-body");
+      tbody.innerHTML = MODEL.deposits.map(d => `
+        <tr>
+          <td class="py-2 pr-3 font-medium">${d.label}</td>
+          <td class="py-2 px-2 text-right">${fmtB(d.bal)}</td>
+          <td class="py-2 px-2 text-right">${Math.round(d.unins / d.bal * 100)}%</td>
+          <td class="py-2 px-2 text-right font-semibold">${d.olsBeta !== null ? d.olsBeta.toFixed(2) : d.beta.toFixed(2) + "*"}</td>
+          <td class="py-2 pl-2 text-right text-[var(--muted-foreground)]">${d.r2 !== null ? d.r2.toFixed(2) : "CD"}</td>
+        </tr>`).join("");
+    }
+
+    function update() {
+      const state = {
+        rate: Number(document.getElementById("sl-rate").value),
+        runoffPct: Number(document.getElementById("sl-runoff").value),
+        wfMult: Number(document.getElementById("sl-wf").value),
+        betaUplift: Number(document.getElementById("sl-beta").value),
+        mitigated: document.getElementById("mitigation-toggle").checked
+      };
+      document.getElementById("val-rate").textContent = (state.rate >= 0 ? "+" : "") + state.rate + " bps";
+      document.getElementById("val-runoff").textContent = state.runoffPct + "%";
+      document.getElementById("val-wf").textContent = state.wfMult.toFixed(1) + "×";
+      document.getElementById("val-beta").textContent = "+" + state.betaUplift.toFixed(2);
+
+      const res = computeScenario(state);
+
+      // Update KPI cards
+      const setColor = (el, ok, warn) => {
+        el.style.color = ok ? "var(--success)" : warn ? "var(--warning)" : "var(--error)";
+      };
+
+      const elLcr = document.getElementById("kpi-lcr");
+      elLcr.textContent = res.lcrPct.toFixed(1) + "%";
+      setColor(elLcr, res.lcrPct >= 120, res.lcrPct >= 100);
+      document.getElementById("kpi-lcr-sub").textContent = res.lcrPct >= 100 ? "Passes 100% Basel III floor" : "BREACHES 100% minimum!";
+
+      const elAfs = document.getElementById("kpi-lcr-afs");
+      elAfs.textContent = res.lcrAfsPct.toFixed(1) + "%";
+      setColor(elAfs, res.lcrAfsPct >= 100, res.lcrAfsPct >= 85);
+      document.getElementById("kpi-lcr-afs-sub").textContent = res.lcrAfsPct >= 100 ? "Covers 30d without HTM" : "Forces HTM liquidation";
+
+      const elRun = document.getElementById("kpi-runway");
+      elRun.textContent = res.runwayDays.toFixed(1) + " days";
+      setColor(elRun, res.runwayDays >= 30, res.runwayDays >= 22);
+      document.getElementById("kpi-runway-sub").textContent = res.runwayDays >= 30 ? "Full 30-day buffer intact" : "Runs dry in < 30 days";
+
+      const elEq = document.getElementById("kpi-equity");
+      elEq.textContent = fmtM(res.proFormaEq);
+      setColor(elEq, res.cet1Pct >= 7.0, res.cet1Pct >= 4.0);
+      document.getElementById("kpi-equity-sub").textContent = `CET1/Assets: ${res.cet1Pct.toFixed(2)}%`;
+
+      const elNii = document.getElementById("kpi-nii");
+      elNii.textContent = fmtM(res.nii);
+      const niiDiff = res.nii - MODEL.baselineNiiM;
+      setColor(elNii, niiDiff >= -50, niiDiff >= -200);
+      document.getElementById("kpi-nii-sub").textContent = `${niiDiff >= 0 ? "+" : ""}${Math.round(niiDiff)}M vs base · Dep ${res.avgDepCost.toFixed(2)}%`;
+
+      // Status banner
+      const banner = document.getElementById("status-banner");
+      const statusText = document.getElementById("status-text");
+      const badge = document.getElementById("htm-badge");
+      if (res.htmTainted) {
+        banner.style.borderColor = "var(--error)";
+        banner.style.backgroundColor = "color-mix(in srgb, var(--error) 10%, var(--card))";
+        statusText.innerHTML = `<strong>Crisis Warning:</strong> Net outflows of <strong>${fmtM(res.netOut)}</strong> exhaust cash &amp; AFS bonds, forcing a <strong>${fmtM(res.waterfall.wfHtm)} HTM bond sale</strong>. GAAP tainting hits equity with <strong>${fmtM(res.totalMtm)}</strong> in bond losses, slashing capital to <strong>${res.cet1Pct.toFixed(2)}%</strong>.`;
+        badge.textContent = "HTM TAINTED";
+        badge.style.color = "var(--error)";
+        badge.style.borderColor = "var(--error)";
+      } else if (res.lcrPct < 100 || res.lcrAfsPct < 100) {
+        banner.style.borderColor = "var(--warning)";
+        banner.style.backgroundColor = "color-mix(in srgb, var(--warning) 10%, var(--card))";
+        statusText.innerHTML = `<strong>Watchlist Alert:</strong> Headline LCR is <strong>${res.lcrPct.toFixed(1)}%</strong>, but AFS-Only LCR dips to <strong>${res.lcrAfsPct.toFixed(1)}%</strong>. Consider toggling the <strong>BA Action Plan</strong> above to harden liquidity.`;
+        badge.textContent = "ELEVATED RISK";
+        badge.style.color = "var(--warning)";
+        badge.style.borderColor = "var(--warning)";
+      } else {
+        banner.style.borderColor = "var(--success)";
+        banner.style.backgroundColor = "color-mix(in srgb, var(--success) 10%, var(--card))";
+        statusText.innerHTML = `<strong>Healthy Cushion:</strong> Bank absorbs <strong>${fmtM(res.netOut)}</strong> in 30-day stressed outflows using cash, committed lines &amp; AFS securities with <strong>${res.runwayDays.toFixed(1)} days</strong> of runway — <strong>zero HTM tainting</strong>.`;
+        badge.textContent = "PASS · HTM INTACT";
+        badge.style.color = "var(--success)";
+        badge.style.borderColor = "var(--success)";
+      }
+
+      // Securities cards
+      document.getElementById("sec-mtm-total").textContent = "Total MTM: " + fmtM(res.totalMtm);
+      document.getElementById("sec-mtm-total").style.color = res.totalMtm < -2500 ? "var(--error)" : "var(--warning)";
+      document.getElementById("sec-cards").innerHTML = res.secs.slice(0, 6).map(s => {
+        const pct = (s.unreal / s.book) * 100;
+        const bad = s.bucket === "HTM" && res.htmTainted;
+        return `<div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2" style="${bad ? 'border-color:var(--error)' : ''}">
+          <div class="text-[var(--muted-foreground)] truncate">${s.label}</div>
+          <div class="font-mono font-semibold tabular-nums mt-0.5">${fmtM(s.unreal)} <span class="text-[var(--muted-foreground)]">(${pct.toFixed(1)}%)</span></div>
+        </div>`;
+      }).join("");
+
+      renderWaterfall(res);
+      renderCompareChart(res);
+    }
+
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      document.getElementById("sl-rate").value = p.rate;
+      document.getElementById("sl-runoff").value = p.runoff;
+      document.getElementById("sl-wf").value = p.wf;
+      document.getElementById("sl-beta").value = p.beta;
+      document.getElementById("mitigation-toggle").checked = p.mitigated;
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        const active = btn.dataset.preset === name;
+        btn.style.backgroundColor = active ? "var(--primary)" : "var(--card)";
+        btn.style.color = active ? "var(--primary-foreground)" : "var(--foreground)";
+        btn.style.borderColor = active ? "var(--primary)" : "var(--border)";
+      });
+      update();
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+    });
+    ["sl-rate", "sl-runoff", "sl-wf", "sl-beta", "mitigation-toggle"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        document.querySelectorAll(".preset-btn").forEach(btn => {
+          btn.style.backgroundColor = "var(--card)";
+          btn.style.color = "var(--foreground)";
+          btn.style.borderColor = "var(--border)";
+        });
+        update();
+      });
+    });
+
+    window.addEventListener("themechange", update);
+    renderStaticTables();
+    applyPreset("severe");
+  </script>
+</body>
+</html>

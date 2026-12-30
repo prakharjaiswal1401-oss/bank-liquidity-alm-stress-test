@@ -1,0 +1,5 @@
+scenario,rate_shock_bps,hqla_total_m,hqla_cap_binding,hqla_afs_plus_fac_m,dep_outflows_m,wf_outflows_m,net_outflows_m,lcr_pct,lcr_afs_only_pct,nsfr_pct,nii_m,nim_pct,avg_deposit_cost_pct,afs_mtm_loss_m,htm_mtm_loss_m,total_mtm_loss_m,htm_tainted,survival_runway_days,pro_forma_equity_m,pro_forma_cet1_pct,econ_equity_m,econ_cet1_ratio_pct
+Baseline,0,13915.86,False,8510.9,6675.0,400.0,6649.3,209.3,128.0,118.6,1538.2,3.14,2.4,-311.3,-1361.9,-1673.2,False,41.5,4188.7,8.38,2826.8,5.65
+Adverse (+200 bps),200,12916.57,False,8205.6,8430.0,500.0,8546.9,151.1,96.0,118.6,1436.1,2.93,3.53,-673.3,-2291.8,-2965.1,False,30.9,3826.7,7.65,1534.9,3.07
+Severe Deposit Run,300,12439.9,False,8057.8,12220.0,960.0,12903.3,96.4,62.4,118.6,1221.1,2.49,4.5,-848.6,-2730.4,-3579.1,True,20.0,920.9,1.84,920.9,1.84
+Mitigated Action Plan,300,13480.95,False,12524.2,10260.7,240.0,10224.0,131.9,122.5,134.7,1290.5,2.63,4.55,-882.2,-1907.3,-2789.5,False,38.4,3617.8,7.24,1710.5,3.42

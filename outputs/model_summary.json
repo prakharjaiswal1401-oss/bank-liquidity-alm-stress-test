@@ -1,0 +1,355 @@
+{
+  "bank_name": "Meridian Commercial Bank",
+  "as_of_date": "2026-12-31",
+  "totals": {
+    "assets_m": 50000.0,
+    "cash_m": 3500.0,
+    "equity_m": 4500.0,
+    "deposits_m": 40000.0,
+    "loans_m": 31000.0,
+    "loans_floating_m": 13159.5,
+    "loans_fixed_m": 17840.5,
+    "wholesale_m": 5500.0,
+    "baseline_inflows_m": 425.7
+  },
+  "deposit_betas_ols": [
+    {
+      "segment": "retail_stable",
+      "alpha_intercept": -0.0127,
+      "beta_ols": 0.181,
+      "std_error": 0.0061,
+      "r_squared": 0.9631,
+      "p_value": 5.928755217018863e-26
+    },
+    {
+      "segment": "retail_less_stable",
+      "alpha_intercept": 0.4632,
+      "beta_ols": 0.5551,
+      "std_error": 0.0168,
+      "r_squared": 0.9698,
+      "p_value": 1.971608485392207e-27
+    },
+    {
+      "segment": "corp_operational",
+      "alpha_intercept": 0.207,
+      "beta_ols": 0.3641,
+      "std_error": 0.0114,
+      "r_squared": 0.9676,
+      "p_value": 6.667804731356692e-27
+    },
+    {
+      "segment": "corp_non_operational",
+      "alpha_intercept": 0.0433,
+      "beta_ols": 0.7211,
+      "std_error": 0.0175,
+      "r_squared": 0.9804,
+      "p_value": 1.2855235825963766e-30
+    }
+  ],
+  "deposit_segments": [
+    {
+      "segment": "corp_non_operational",
+      "balance_m": 9000.0,
+      "uninsured_m": 8970.0,
+      "avg_rate": 3.4413,
+      "avg_beta": 0.7198,
+      "basel_runoff": 0.4,
+      "nsfr_asf": 0.0
+    },
+    {
+      "segment": "corp_operational",
+      "balance_m": 7000.0,
+      "uninsured_m": 6960.0,
+      "avg_rate": 1.9522,
+      "avg_beta": 0.3727,
+      "basel_runoff": 0.25,
+      "nsfr_asf": 0.5
+    },
+    {
+      "segment": "retail_less_stable",
+      "balance_m": 7500.0,
+      "uninsured_m": 2092.0807,
+      "avg_rate": 3.0812,
+      "avg_beta": 0.549,
+      "basel_runoff": 0.1,
+      "nsfr_asf": 0.9
+    },
+    {
+      "segment": "retail_stable",
+      "balance_m": 12500.0,
+      "uninsured_m": 566.7677,
+      "avg_rate": 0.8455,
+      "avg_beta": 0.1762,
+      "basel_runoff": 0.03,
+      "nsfr_asf": 0.95
+    },
+    {
+      "segment": "retail_term_cd",
+      "balance_m": 4000.0,
+      "uninsured_m": 498.4714,
+      "avg_rate": 4.3589,
+      "avg_beta": 0.7842,
+      "basel_runoff": 0.05,
+      "nsfr_asf": 0.9164
+    }
+  ],
+  "securities_summary": [
+    {
+      "hqla_level": "Level_1",
+      "accounting_bucket": "AFS",
+      "book_m": 3500.0,
+      "market_m": 3386.0206,
+      "unrealized_m": -113.9794,
+      "haircut": 0.0,
+      "duration": 2.5517,
+      "rsf": 0.05
+    },
+    {
+      "hqla_level": "Level_1",
+      "accounting_bucket": "HTM",
+      "book_m": 3500.0,
+      "market_m": 2927.6903,
+      "unrealized_m": -572.3097,
+      "haircut": 0.0,
+      "duration": 6.705,
+      "rsf": 0.05
+    },
+    {
+      "hqla_level": "Level_2A",
+      "accounting_bucket": "AFS",
+      "book_m": 1500.0,
+      "market_m": 1352.8933,
+      "unrealized_m": -147.1067,
+      "haircut": 0.15,
+      "duration": 5.2433,
+      "rsf": 0.15
+    },
+    {
+      "hqla_level": "Level_2A",
+      "accounting_bucket": "HTM",
+      "book_m": 3500.0,
+      "market_m": 2914.448,
+      "unrealized_m": -585.552,
+      "haircut": 0.15,
+      "duration": 6.4767,
+      "rsf": 0.15
+    },
+    {
+      "hqla_level": "Level_2B",
+      "accounting_bucket": "AFS",
+      "book_m": 1000.0,
+      "market_m": 949.8137,
+      "unrealized_m": -50.1863,
+      "haircut": 0.5,
+      "duration": 3.8617,
+      "rsf": 0.5
+    },
+    {
+      "hqla_level": "Non_HQLA",
+      "accounting_bucket": "HTM",
+      "book_m": 1500.0,
+      "market_m": 1295.9472,
+      "unrealized_m": -204.0528,
+      "haircut": 1.0,
+      "duration": 7.3162,
+      "rsf": 0.85
+    }
+  ],
+  "sector_concentration": [
+    {
+      "sector": "Tech/VC",
+      "balance_m": 3054.73,
+      "uninsured_m": 3044.23,
+      "avg_beta": 0.72
+    },
+    {
+      "sector": "Manufacturing",
+      "balance_m": 1685.59,
+      "uninsured_m": 1677.34,
+      "avg_beta": 0.37
+    },
+    {
+      "sector": "Fintech",
+      "balance_m": 1643.05,
+      "uninsured_m": 1637.3,
+      "avg_beta": 0.72
+    },
+    {
+      "sector": "Logistics",
+      "balance_m": 1545.73,
+      "uninsured_m": 1538.23,
+      "avg_beta": 0.38
+    },
+    {
+      "sector": "Education",
+      "balance_m": 1500.72,
+      "uninsured_m": 1491.72,
+      "avg_beta": 0.38
+    },
+    {
+      "sector": "Media",
+      "balance_m": 1492.88,
+      "uninsured_m": 1488.13,
+      "avg_beta": 0.73
+    },
+    {
+      "sector": "Energy",
+      "balance_m": 1467.27,
+      "uninsured_m": 1463.27,
+      "avg_beta": 0.72
+    },
+    {
+      "sector": "Retail",
+      "balance_m": 1424.1,
+      "uninsured_m": 1415.1,
+      "avg_beta": 0.36
+    },
+    {
+      "sector": "Real Estate",
+      "balance_m": 1342.07,
+      "uninsured_m": 1337.07,
+      "avg_beta": 0.71
+    },
+    {
+      "sector": "Healthcare",
+      "balance_m": 843.86,
+      "uninsured_m": 837.61,
+      "avg_beta": 0.37
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario": "Baseline",
+      "rate_shock_bps": 0,
+      "hqla_total_m": 13915.86,
+      "hqla_cap_binding": false,
+      "hqla_afs_plus_fac_m": 8510.9,
+      "dep_outflows_m": 6675.0,
+      "wf_outflows_m": 400.0,
+      "net_outflows_m": 6649.3,
+      "lcr_pct": 209.3,
+      "lcr_afs_only_pct": 128.0,
+      "nsfr_pct": 118.6,
+      "nii_m": 1538.2,
+      "nim_pct": 3.14,
+      "avg_deposit_cost_pct": 2.4,
+      "afs_mtm_loss_m": -311.3,
+      "htm_mtm_loss_m": -1361.9,
+      "total_mtm_loss_m": -1673.2,
+      "htm_tainted": false,
+      "survival_runway_days": 41.5,
+      "pro_forma_equity_m": 4188.7,
+      "pro_forma_cet1_pct": 8.38,
+      "econ_equity_m": 2826.8,
+      "econ_cet1_ratio_pct": 5.65,
+      "waterfall_m": {
+        "Cash_Reserves": 3500.0,
+        "AFS_Treasuries_L1": 3149.3,
+        "AFS_MBS_L2A": 0.0,
+        "AFS_Corp_L2B": 0.0,
+        "HTM_Forced_Sale": 0.0,
+        "Unfunded_Shortfall": 0.0
+      }
+    },
+    {
+      "scenario": "Adverse (+200 bps)",
+      "rate_shock_bps": 200,
+      "hqla_total_m": 12916.57,
+      "hqla_cap_binding": false,
+      "hqla_afs_plus_fac_m": 8205.6,
+      "dep_outflows_m": 8430.0,
+      "wf_outflows_m": 500.0,
+      "net_outflows_m": 8546.9,
+      "lcr_pct": 151.1,
+      "lcr_afs_only_pct": 96.0,
+      "nsfr_pct": 118.6,
+      "nii_m": 1436.1,
+      "nim_pct": 2.93,
+      "avg_deposit_cost_pct": 3.53,
+      "afs_mtm_loss_m": -673.3,
+      "htm_mtm_loss_m": -2291.8,
+      "total_mtm_loss_m": -2965.1,
+      "htm_tainted": false,
+      "survival_runway_days": 30.9,
+      "pro_forma_equity_m": 3826.7,
+      "pro_forma_cet1_pct": 7.65,
+      "econ_equity_m": 1534.9,
+      "econ_cet1_ratio_pct": 3.07,
+      "waterfall_m": {
+        "Cash_Reserves": 3500.0,
+        "AFS_Treasuries_L1": 3235.6,
+        "AFS_MBS_L2A": 1212.9,
+        "AFS_Corp_L2B": 598.4,
+        "HTM_Forced_Sale": 0.0,
+        "Unfunded_Shortfall": 0.0
+      }
+    },
+    {
+      "scenario": "Severe Deposit Run",
+      "rate_shock_bps": 300,
+      "hqla_total_m": 12439.9,
+      "hqla_cap_binding": false,
+      "hqla_afs_plus_fac_m": 8057.8,
+      "dep_outflows_m": 12220.0,
+      "wf_outflows_m": 960.0,
+      "net_outflows_m": 12903.3,
+      "lcr_pct": 96.4,
+      "lcr_afs_only_pct": 62.4,
+      "nsfr_pct": 118.6,
+      "nii_m": 1221.1,
+      "nim_pct": 2.49,
+      "avg_deposit_cost_pct": 4.5,
+      "afs_mtm_loss_m": -848.6,
+      "htm_mtm_loss_m": -2730.4,
+      "total_mtm_loss_m": -3579.1,
+      "htm_tainted": true,
+      "survival_runway_days": 20.0,
+      "pro_forma_equity_m": 920.9,
+      "pro_forma_cet1_pct": 1.84,
+      "econ_equity_m": 920.9,
+      "econ_cet1_ratio_pct": 1.84,
+      "waterfall_m": {
+        "Cash_Reserves": 3500.0,
+        "AFS_Treasuries_L1": 3163.1,
+        "AFS_MBS_L2A": 1144.3,
+        "AFS_Corp_L2B": 793.3,
+        "HTM_Forced_Sale": 4302.6,
+        "Unfunded_Shortfall": 0.0
+      }
+    },
+    {
+      "scenario": "Mitigated Action Plan",
+      "rate_shock_bps": 300,
+      "hqla_total_m": 13480.95,
+      "hqla_cap_binding": false,
+      "hqla_afs_plus_fac_m": 12524.2,
+      "dep_outflows_m": 10260.7,
+      "wf_outflows_m": 240.0,
+      "net_outflows_m": 10224.0,
+      "lcr_pct": 131.9,
+      "lcr_afs_only_pct": 122.5,
+      "nsfr_pct": 134.7,
+      "nii_m": 1290.5,
+      "nim_pct": 2.63,
+      "avg_deposit_cost_pct": 4.55,
+      "afs_mtm_loss_m": -882.2,
+      "htm_mtm_loss_m": -1907.3,
+      "total_mtm_loss_m": -2789.5,
+      "htm_tainted": false,
+      "survival_runway_days": 38.4,
+      "pro_forma_equity_m": 3617.8,
+      "pro_forma_cet1_pct": 7.24,
+      "econ_equity_m": 1710.5,
+      "econ_cet1_ratio_pct": 3.42,
+      "waterfall_m": {
+        "Cash_Reserves": 3500.0,
+        "Committed_Credit_Facility": 2000.0,
+        "AFS_Treasuries_L1": 4724.0,
+        "AFS_MBS_L2A": 0.0,
+        "AFS_Corp_L2B": 0.0,
+        "HTM_Forced_Sale": 0.0,
+        "Unfunded_Shortfall": 0.0
+      }
+    }
+  ]
+}

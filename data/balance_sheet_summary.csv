@@ -1,0 +1,8 @@
+category,line_item,amount_m,weighted_avg_rate_pct,notes
+Asset,Cash & Central Bank Reserves,3500.0,4.75,"Level_1 HQLA (0% haircut, 0d duration)"
+Asset,Investment Securities (Book Value),14500.0,2.901,"Mix of US Treasuries, Agency MBS, Corp/Muni (AFS + HTM)"
+Asset,Loans & Leases (Gross),31000.0,6.943,"Mortgage, CRE, C&I Floating, Consumer"
+Asset,"Other Assets (PP&E, Intangibles)",1000.0,0.0,Illiquid non-HQLA assets
+Liability,Customer Deposits,40000.0,2.397,Retail & Commercial (insured + uninsured)
+Liability,"Wholesale Funding (Repo, FHLB, Debt)",5500.0,4.402,Short-term Repo + Term FHLB + Senior Debt
+Equity,Shareholders' Equity (Book CET1),4500.0,0.0,Loss-absorbing capital buffer (9.0% of Assets)

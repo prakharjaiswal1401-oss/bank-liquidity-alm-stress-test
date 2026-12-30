@@ -1,0 +1,14 @@
+funding_id,as_of_date,funding_type,balance_m,cost_rate_pct,remaining_maturity_days,basel_30d_runoff_factor,nsfr_asf_factor,is_collateralized
+WF-01,2026-12-31,Repo_Overnight,450.0,4.7,1,0.25,0.0,1
+WF-02,2026-12-31,Repo_Overnight,350.0,4.72,7,0.25,0.0,1
+WF-03,2026-12-31,Repo_Term_1M,400.0,4.78,28,0.25,0.0,1
+WF-04,2026-12-31,Repo_Term_3M,300.0,4.82,85,0.0,0.5,1
+WF-05,2026-12-31,FHLB_Advance,400.0,4.65,25,0.25,0.0,1
+WF-06,2026-12-31,FHLB_Advance,500.0,4.55,90,0.0,0.5,1
+WF-07,2026-12-31,FHLB_Advance,600.0,4.4,180,0.0,0.5,1
+WF-08,2026-12-31,FHLB_Advance,500.0,4.1,365,0.0,1.0,1
+WF-09,2026-12-31,FHLB_Advance,500.0,3.85,540,0.0,1.0,1
+WF-10,2026-12-31,FHLB_Advance,500.0,3.6,730,0.0,1.0,1
+WF-11,2026-12-31,Senior_Debt,300.0,3.45,760,0.0,1.0,0
+WF-12,2026-12-31,Senior_Debt,350.0,4.85,1180,0.0,1.0,0
+WF-13,2026-12-31,Senior_Debt,350.0,5.15,1650,0.0,1.0,0

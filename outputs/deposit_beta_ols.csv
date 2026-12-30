@@ -1,0 +1,5 @@
+segment,alpha_intercept,beta_ols,std_error,r_squared,p_value
+retail_stable,-0.0127,0.181,0.0061,0.9631,5.928755217018863e-26
+retail_less_stable,0.4632,0.5551,0.0168,0.9698,1.971608485392207e-27
+corp_operational,0.207,0.3641,0.0114,0.9676,6.667804731356692e-27
+corp_non_operational,0.0433,0.7211,0.0175,0.9804,1.2855235825963766e-30
