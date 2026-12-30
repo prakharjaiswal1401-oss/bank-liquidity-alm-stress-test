@@ -1,5 +1,9 @@
 # Bank Liquidity & ALM Stress-Test Engine (Basel III)
 
+[![Live Interactive Dashboard](https://img.shields.io/badge/Live%20Interactive%20Dashboard-Launch%20Stress%20Simulator-2563eb?style=for-the-badge)](https://prakharjaiswal1401-oss.github.io/bank-liquidity-alm-stress-test/dashboard/)
+
+> **Try the live dashboard:** [Launch Interactive ALM Stress-Test Simulator →](https://prakharjaiswal1401-oss.github.io/bank-liquidity-alm-stress-test/dashboard/) *(GitHub's repo viewer shows raw HTML for `dashboard/index.html`; use the live GitHub Pages link above to drag sliders and test scenarios.)*
+
 An end-to-end **Treasury / Asset-Liability Management (ALM) & Liquidity Risk** portfolio project analyzing a synthetic **$50.0B US regional bank** (*Meridian Commercial Bank*, FY2026 Q4).
 
 Built to mirror real Business Analyst workflows at major financial institutions (**JPMorgan Chase, American Express, Citi, Goldman Sachs**): combining **SQL risk audits**, **econometric deposit-beta estimation**, **Basel III LCR/NSFR stress testing**, a **quantified balance-sheet Action Plan**, and an **interactive executive dashboard**.
@@ -57,8 +61,7 @@ bank-liquidity-alm-stress-test/
 ├── dashboard/
 │   └── index.html                    # Interactive executive dashboard (live sliders!)
 ├── docs/
-│   ├── executive_memo.md             # 1-page ALCO Treasury Risk Briefing
-│   └── resume_and_interview_kit.md   # Resume bullets, pitch & JPMC/Amex Q&A
+│   └── executive_memo.md             # 1-page ALCO Treasury Risk Briefing
 └── requirements.txt
 ```
 
